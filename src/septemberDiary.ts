@@ -164,17 +164,40 @@ export function buildSeptemberDiaryData(selection: SeptemberSelection): Septembe
   const sunset = sunsetMemory(selection.sunsetCharacter, selection.sunsetChoices)
   const rivalry = selection.rivalCharacter ? rivalryMemory(selection.rivalCharacter, selection.rivalryChoices ?? []) : ''
   const photo = photoMoments[selection.photoChoice] ?? photoMoments[0]
-  const pokerMoments = [
-    '牌局一開始，瑪莎洗牌洗到把牌甩了一桌，怪獸立刻說他在作弊。阿信笑到肩膀發抖，石頭趕緊把水果盤移開，諺明哥只好先把規則講清楚，免得還沒發牌客廳就翻了。',
-    '第二把大家開始臨時結盟，瑪莎拉著我說要一起贏怪獸，怪獸卻說他剛剛根本沒認真。阿信在旁邊提醒不要偷看，石頭替我挪好椅子，諺明哥把飲料移到桌角。誰都不肯安靜。',
-    '最後一把開始前，諺明哥把牌重新收齊，阿信分了橘子，石頭替我撿回掉到地上的牌。瑪莎和怪獸又在桌邊互嗆，輪到我出牌時，五個人的視線竟然一起落到我手上。',
-  ]
+  const pokerPeople: SeptemberCharacter[] = ['wen', 'ashin', 'masa', 'stone', 'yanming']
+  const pokerMoments: Record<SeptemberCharacter, string[]> = {
+    wen: [
+      '第一局我把牌護在胸前瞪了怪獸一眼，他還嘴硬說只是提醒我別出錯。',
+      '第二局我逮到怪獸眉毛動了一下，石頭在旁邊也點頭，怪獸立刻不服。',
+      '最後一局我把牌往怪獸面前一放，他立刻挑眉接戰，說不信會輸給我。',
+    ],
+    ashin: [
+      '第一局阿信笑到差點拿不住牌，我乾脆叫他幫我看牌，他還怕我輸了怪他。',
+      '第二局阿信拿牌遮住半張臉，我一眼就看出他在偷笑，連忙叫他別裝。',
+      '最後一局我把手裡的牌拿給阿信看，他看得很認真，還叫我出牌前想清楚。',
+    ],
+    masa: [
+      '第一局我按住瑪莎要收的牌，他立刻喊我第一局就針對他。',
+      '第二局我跟瑪莎臨時結盟，準備先把諺明哥攔下來，怪獸在旁邊聽得一清二楚。',
+      '最後一局我把瑪莎手肘底下的牌抽出來，他還想狡辯說只是拿錯。',
+    ],
+    stone: [
+      '第一局我請石頭幫我看牌，他很認真地替我想哪張先留著。',
+      '第二局我問石頭有沒有看見怪獸眉毛動，他居然很老實地承認看到了。',
+      '最後一局石頭也看見瑪莎手肘底下露出來的牌，幫我一起抓包。',
+    ],
+    yanming: [
+      '第一局我請諺明哥當裁判，他把牌局順序重新講清楚，免得瑪莎又想收牌。',
+      '第二局我請諺明哥教我整理牌，他不急不慢地教我先照大小排開。',
+      '最後一局我把裁判工作交給諺明哥，他果然最有辦法讓大家先把手上的牌攤開。',
+    ],
+  }
   const bandMoments = [
     '傍晚大家把樂器搬到海邊，瑪莎扛著 Bass 走到一半就喊手快斷了，怪獸嘴上嫌他，最後還是伸手幫忙。阿信調木吉他，石頭蹲著理導線，諺明哥把鼓棒和小打擊樂器放好，還得提醒大家別讓海風把譜紙吹走。',
     '第一段旋律接起來時，怪獸忽然多加了一個轉音，瑪莎立刻抬頭瞪他。阿信沒停下來，笑著把和弦接回去，石頭也跟著補上節奏。諺明哥敲了兩下木箱，大家又從頭來一次，結果瑪莎故意把低音彈得特別大聲。',
     '太陽慢慢落到海面時，阿信唱到一半忘了下一句，瑪莎馬上吐槽，怪獸用琴弦掃了一下催大家繼續。石頭把和弦接回去，諺明哥重新敲起拍子，我也跟著唱，最後大家又笑成一團。',
   ]
-  const poker = pick(pokerMoments, selection.pokerChoices[2] ?? 1)
+  const poker = selection.pokerChoices.map((choice, roundIndex) => pokerMoments[pokerPeople[choice]]?.[roundIndex] ?? '').filter(Boolean).join(' ')
   const band = pick(bandMoments, selection.sunsetGroupChoices[2] ?? 1)
   const text = [
     '一九九七年九月四日，星期四。今天真的出門了！前幾天還只是隨口說說，沒想到大家真的把車票、船票和民宿都安排好了。早上在台北車站集合時，瑪莎的 Bass 差點卡在檢票口，怪獸一邊嫌他，一邊還是回頭幫他把琴袋轉正。光是上車前就已經笑得不行。',
