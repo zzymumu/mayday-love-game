@@ -1880,10 +1880,9 @@ export function SeptemberStory({
                 <Blocks blocks={photoChoices[progress.photoChoice].response} />
                 <Blocks blocks={[
                   n('你剛把人拉到身邊，石頭就按下倒數。你們六個人往鏡頭前擠，鞋底踩進細沙裡，肩膀挨著肩膀。瑪莎在最後一秒還不忘做鬼臉，溫尚翊笑著偏過頭，阿信也跟著笑起來。快門就在一陣笑聲裡落下。'),
-                  n('石頭跑回去把相機拿起來，轉動過片輪，確認底片已經前進。他沒有把相機背面轉給大家看——這台相機沒有螢幕，照片要等回台北送洗才看得到。瑪莎已經開始要求自己那張要多洗兩份，溫尚翊嫌他想太多，卻也問石頭能不能多洗一張。'),
+                  n('石頭跑回去把相機拿起來，轉動過片輪，確認底片已經捲好，才小心收進相機袋。瑪莎已經開始嚷嚷自己那張要多洗兩份，溫尚翊嫌他想太多，卻也轉頭問石頭能不能多洗一張。'),
                 ]} />
                 <SeptemberPhotoCard />
-                <div className="reunion-pause-note">快門已經記錄下這一秒；底片要等回台北沖洗，才看得到真正的照片。</div>
                 <div className="story-action-bar story-inline-action">
                   <button className="story-primary-button" onClick={continuePhoto}>收好相機和行李，回民宿休息 <ChevronRight size={15} /></button>
                 </div>
