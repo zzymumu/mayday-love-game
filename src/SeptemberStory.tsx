@@ -21,7 +21,7 @@ type Block = { kind: 'narration' | 'dialogue'; text: string; speaker?: string }
 type Choice = { kind: 'action' | 'dialogue'; text: string; response: Block[]; affection: number }
 type Round = { title: string; blocks: Block[]; choices: [Choice, Choice, Choice] }
 type GroupChoice = { kind: 'action' | 'dialogue'; text: string; target: SeptemberCharacter; affection: number; response: Block[] }
-type GroupRound = { title: string; blocks: Block[]; choices: [GroupChoice, GroupChoice, GroupChoice] }
+type GroupRound = { title: string; blocks: Block[]; choices: GroupChoice[] }
 type Interaction = { character: SeptemberCharacter | null; roundIndex: number; pendingChoice: number | null; choices: number[] }
 type GroupProgress = { roundIndex: number; pendingChoice: number | null; choices: number[] }
 type Phase =
@@ -87,7 +87,7 @@ const routeRound = (
 const gc = (text: string, target: SeptemberCharacter, speaker: string, reply: string, affection = 1): GroupChoice => ({
   kind: isActionOption(text) ? 'action' : 'dialogue', text, target, affection, response: [d(speaker, reply)],
 })
-const groupRound = (title: string, blocks: Block[], choices: [GroupChoice, GroupChoice, GroupChoice]): GroupRound => ({ title, blocks, choices })
+const groupRound = (title: string, blocks: Block[], choices: GroupChoice[]): GroupRound => ({ title, blocks, choices })
 
 const trainRoutes: CharacterRecord = {
   wen: [
@@ -118,7 +118,7 @@ const trainRoutes: CharacterRecord = {
       n('他把窗簾往旁邊拉開一點，手肘不小心碰到你的手臂，卻沒有立刻挪開。'),
     ], '溫尚翊',
       ['我在看你啊，玻璃裡看得比較清楚。', '你坐這麼近，我想看窗外也很難欸。', '前面真的有海嗎？你幫我找。'],
-      ['……妳很無聊欸。看外面啦，等一下真的看到了再叫妳。', '是妳自己一直往這邊靠好不好。……不然我坐過去一點？', '有啦，快了。妳不要一直探，等一下又撞到玻璃。'],
+      ['……妳很無聊欸。看外面啦，等一下真的看到了再叫妳。', '是妳自己一直往這邊靠好不好。……好啦，我往走道挪一點，妳看得到沒有？', '有啦，快了。妳不要一直探，等一下又撞到玻璃。'],
       [2, 1, 1]),
     routeRound('睡意慢慢靠過來', [
       n('車廂裡的聲音漸漸低下來，你原本還在看窗外，眼皮卻不知不覺變得很重。頭一點一點往窗邊偏，溫尚翊本來看著前方，發現你快撞上玻璃，立刻伸手擋在你和窗戶中間。'),
@@ -150,7 +150,7 @@ const trainRoutes: CharacterRecord = {
       n('你把本子還給他時，他的手指在封面上停了一下，像是想把那頁撕下來，又覺得沒必要。'),
     ], '陳信宏',
       ['畫得很可愛啊，可以送我嗎？', '你把我畫得比較好看一點就好了。', '不准撕掉喔，我下次還要看。'],
-      ['真的喔？那妳先幫我保管好了，回去再畫一張給妳。', '欸，妳也太會要求了吧。好啦，下次畫得認真一點。', '好，不撕。那頁就留在本子裡，等妳下次來檢查。']),
+      ['真的喔？那我把這一頁撕下來給妳好了，回去再畫一張新的。', '欸，妳也太會要求了吧。好啦，下次畫得認真一點。', '好，不撕。那頁就留在本子裡，等妳下次來檢查。']),
 
     routeRound('隨身聽裡的歌', [
       n('阿信把卡帶從隨身聽裡退了出來，低頭看了一眼手寫標籤。你問他怎麼連出門都帶這麼多音樂，他笑著把耳機線理開，將另一邊遞給你。你們為了聽清楚同一段前奏，不知不覺又往中間靠了一點。'),
@@ -165,8 +165,8 @@ const trainRoutes: CharacterRecord = {
       d('陳信宏', '妳是不是有點累了？要不要先休息一下馁？'),
       n('他把耳機從你耳邊輕輕拿開，讓你靠得舒服一點。你快睡著時，他才把自己的肩膀稍微往你那邊挪。'),
     ], '陳信宏',
-      ['把頭輕輕靠在他的肩上。', '我沒有睡著啦，只是眼睛休息一下。', '你也靠過來一點，這樣比較不會被耳機線拉到。'],
-      ['好啊，妳睡一下。等看到海我再叫妳。', '哈哈，好，我不拆穿妳。', '這樣有比較舒服嗎？耳機我先收起來好了。'],
+      ['把頭輕輕靠在他的肩上。', '我沒有睡著啦，只是眼睛休息一下。', '你也休息一下啦，不要一直顧著我。'],
+      ['好啊，妳睡一下。等看到海我再叫妳。', '哈哈，好，我不拆穿妳。', '好啊，那我也休息一下。耳機先收起來，免得等一下線又纏在一起。'],
       [2, 1, 2]),
   ],
   masa: [
@@ -205,8 +205,8 @@ const trainRoutes: CharacterRecord = {
       d('瑪莎', '欸，先不要吵她啦。她睡著了。'),
       n('溫尚翊從前排回頭看了一眼，想說什麼又忍住。瑪莎把快滑下去的車票輕輕塞回你手裡，難得沒有趁機捉弄你。'),
     ], '瑪莎',
-      ['把眼睛睜開一條縫，假裝自己什麼都聽到了。', '謝謝你啦，剛剛我都聽到了。', '伸手把零食袋往他那邊推，示意他繼續吃。'],
-      ['妳醒了喔？裝睡裝得還滿像的嘛。', '謝什麼啦，妳睡得跟小朋友一樣。', '好啦，我繼續吃，妳睡妳的。等一下到站再叫妳。'],
+      ['把眼睛睜開一條縫，假裝自己什麼都聽到了。', '你剛剛是不是怕吵醒我，連拆餅乾都放輕了？', '我都醒了啦，你不用再裝安靜。'],
+      ['妳醒了喔？裝睡裝得還滿像的嘛。', '不然咧？妳睡得那麼熟，我哪敢吵妳。', '誰裝安靜？我只是怕妳醒來又嫌我吵。'],
       [2, 2, 1]),
   ],
   stone: [
@@ -215,15 +215,15 @@ const trainRoutes: CharacterRecord = {
       d('石錦航', '這樣就好了，等一下下車比較好拿。'),
       n('火車慢慢啟動，他把窗邊的位置讓給你，自己坐在外側，膝上的相機袋也放得整整齊齊。'),
     ], '石錦航',
-      ['你怎麼連行李都安排得這麼好？', '那你坐外面不會看不到風景嗎？', '謝謝你，剛剛我差點放錯地方。'],
-      ['習慣而已，東西先放好，等一下就不用急。', '沒關係，我從這邊也看得到。妳想看就坐窗邊。', '不會啦，還好有看到。妳不用每次都跟我道謝。']),
+      ['你怎麼連行李都安排得這麼好？', '那你坐外面，不會一直被走道的人撞到嗎？', '還好你提醒我，不然我差點把包放到琴袋上面。'],
+      ['習慣而已，東西先放好，等一下就不用急。', '還好，我把相機袋往裡面放一點就好。妳坐窗邊慢慢看風景。', '吉他怕被壓到，分開放比較安心。這樣下車也好拿。']),
     routeRound('拍下沿途', [
       n('經過一段開闊的田地時，石頭拿起相機，先把窗邊反光的角度避開。他拍了一張窗外的稻田，又把相機稍微轉向你，停了一下才問你介不介意入鏡。'),
       d('石錦航', '光線滿好的，想說可以留一張。妳不想拍也沒關係。'),
       n('你還沒回答，他已經把相機放低，耐心等你決定。'),
     ], '石錦航',
       ['可以啊，但你要拍得好看一點。', '先拍風景啦，我等一下再入鏡。', '把相機接過來，對著窗外的海線拍一張。'],
-      ['好，我會注意角度。等洗出來再給妳看。', '好啊，這邊的光很漂亮，等一下還有機會。', '可以。等一下我找個不會晃的位置，拍完妳再挑。']),
+      ['好，我會注意角度。等洗出來再給妳看。', '好啊，這邊的光很漂亮，等一下還有機會。', '好啊，妳慢慢拍，我幫妳看著窗邊的反光。']),
     routeRound('抵達前的小提醒', [
       n('列車開始減速，石頭把相機收進袋子，順手把你放在桌上的車票遞過來。他看見你一直往窗外張望，便指了指遠處一閃而過的海線。'),
       d('石錦航', '等一下到台東還要轉船，行李不要拿太急。'),
@@ -238,7 +238,7 @@ const trainRoutes: CharacterRecord = {
       n('他把相機放低，等你回答。你注意到他拇指還停在快門上，卻沒有催你。'),
     ], '石錦航',
       ['可以啊，不過你要先拍一張自己。', '那你拍吧，我想看看你會怎麼取景。', '我們靠近一點一起入鏡好了。'],
-      ['好，那我先把相機交給妳。妳幫我按一下。', '我會把窗外也留進去，這樣比較像今天。', '可以。等一下我找個不會反光的角度。'],
+      ['好，那我先把相機交給妳。妳幫我按一下。', '我會把窗外也留進去，這樣比較像今天。', '好啊，我把相機放到桌板上，調好自拍定時器，我們一起入鏡。'],
       [1, 2, 2]),
     routeRound('車票上的日期', [
       n('你們聊起剛才拍下的窗外風景，石頭把車票拿來當書籤，順手在背面寫下日期。他把筆遞給你，讓你也寫一個小小的記號。你們的字靠在一起，墨水還沒乾，他便小心把票根放平。'),
@@ -246,7 +246,7 @@ const trainRoutes: CharacterRecord = {
       n('他把票根收進相機袋外層，特地留了一個你容易拿到的位置。'),
     ], '石錦航',
       ['那我寫一個小太陽，今天真的很像夏天。', '你把它收好，我怕我會弄丟。', '下次也要一起拍，不能只有這一次。'],
-      ['好可愛。等照片洗出來，我把票根和照片放在一起。', '我會收好，等洗出來再一起看。', '好啊，只要妳還想拍，我就帶相機。'],
+      ['好可愛。等照片洗出來，我把票根和照片放在一起。', '好，我放在相機袋外層，妳想拿的時候也找得到。', '好啊，只要妳還想拍，我就帶相機。'],
       [2, 1, 2]),
   ],
   yanming: [
@@ -255,7 +255,7 @@ const trainRoutes: CharacterRecord = {
       d('劉諺明', '妳坐這邊好了，行李放在前面比較好拿。等一下轉船也不用急。'),
       n('他把車票分好，還特地把你的那張放在最上面。'),
     ], '劉諺明',
-      ['你怎麼連我的票都幫我收好了？', '那我就坐你旁邊，路上有問題問你。', '你是不是每次出門都像在帶團？'],
+      ['你怎麼連我的票都先分好了？', '那我就坐你旁邊，路上有問題問你。', '你是不是每次出門都像在帶團？'],
       ['怕有人下車才開始找票。先拿好，等一下就輕鬆了。', '可以啊，妳有問題就問，不用客氣。', '差不多吧，習慣先把事情安排好，才不會大家都在月台上發呆。']),
     routeRound('車廂裡的早餐', [
       n('你打開紙袋，早餐的蛋餅香氣一下子飄出來。諺明哥看你一邊拿筷子一邊努力不讓紙袋倒下，便伸手替你扶住底部，另一手把桌板上的水杯往旁邊移開。'),
@@ -277,8 +277,8 @@ const trainRoutes: CharacterRecord = {
       d('劉諺明', '好啦，暫時不看了。妳想聊什麼？'),
       n('他把水瓶遞給你，自己也靠回椅背，肩膀總算放鬆下來。'),
     ], '劉諺明',
-      ['聊聊你自己啊，不要每次都只顧大家。', '你平常是不是也這麼會安排旅行？', '把行程表輕輕合起來，拉他一起看窗外。'],
-      ['我自己沒什麼特別的。倒是妳，想去哪裡可以直接說。', '不一定，主要是怕大家臨時找不到方向。', '好啊。這段路不用趕，我陪妳看。'],
+      ['那聊聊你自己啊，你平常不忙的時候都做什麼？', '你平常是不是也這麼會安排旅行？', '把行程表輕輕合起來，拉他一起看窗外。'],
+      ['我喔？大概還是待在練團室吧。偶爾騎車出去晃晃，沒什麼特別的。', '不一定，主要是怕大家臨時找不到方向。', '好啊。這段路不用趕，我陪妳看。'],
       [2, 1, 2]),
     routeRound('到站前的休息', [
       n('列車快進台東站時，你揉了揉被窗邊硌得有點酸的手肘。諺明哥看見了，把摺好的外套墊到你手臂下面，這次沒有再拿行程表出來，只坐在旁邊等廣播。'),
@@ -1039,13 +1039,15 @@ const pokerRounds: [GroupRound, GroupRound, GroupRound] = [
     n('溫尚翊伸手把他手裡的牌按回桌面，說他剛剛頭都快伸到自己手上了。瑪莎立刻喊冤，阿信笑得肩膀一直抖，手裡的牌差點掉下來。石頭原本安安靜靜整理牌，忽然甩出一手，把其他人都堵住。'),
     d('瑪莎', '不是吧？石頭你來真的？'),
     d('石錦航', '剛好有牌而已。'),
-    n('你低頭看自己的牌，發現只剩最後兩張。溫尚翊湊過來想看，你立刻把牌護住；瑪莎趁你們爭論，把最後一張牌啪地放在桌邊，手掌還壓著牌堆，得意地看著你。'),
+    n('你低頭看自己的牌，發現只剩最後兩張。溫尚翊湊過來想看，你立刻把牌護住；瑪莎趁你們爭論，又啪地出了一張牌，手掌還壓著牌堆，得意地看著你。'),
     d('瑪莎', '這局差不多是我的了吧？'),
-    n('諺明哥伸手攔住他，說還沒算清楚。大家的目光又回到你手裡那兩張牌上，像是在等你決定要怎麼出。'),
+    n('諺明哥伸手攔住他要收牌的手，提醒還沒輪到收牌。大家的目光又回到你手裡那兩張牌上，像是在等你決定要怎麼出。'),
   ], [
-    gc('趁瑪莎伸手收牌時，把牌堆往自己這邊拉。', 'masa', '瑪莎', '欸！妳怎麼第一局就針對我？我這是正常發揮好不好！', 2),
     gc('把自己的牌護在胸前，瞪了溫尚翊一眼。', 'wen', '溫尚翊', '蛤？我是在提醒妳欸。妳自己出錯牌還怪我喔？', 2),
+    gc('阿信，你不要光笑，過來幫我看一下這兩張啦。', 'ashin', '陳信宏', '欸？我嗎？好啦，我看一下……不過妳等一下輸了不可以怪我喔。', 2),
+    gc('趁瑪莎伸手要收牌時，按住牌堆不讓他收。', 'masa', '瑪莎', '欸！妳怎麼第一局就針對我？我這是正常發揮好不好！', 2),
     gc('石頭，幫我看一下，這兩張怎麼出？', 'stone', '石錦航', '我看看。這張先留著，等瑪莎出完妳再接，應該還有機會。', 2),
+    gc('諺明哥，先別讓瑪莎收牌，我還沒出完欸！', 'yanming', '劉諺明', '還沒結束，先把牌放回桌上，照順序來，大家別急。', 2),
   ]),
   groupRound('第二局，諺明哥才是高手', [
     n('第二局開始後，大家明顯認真起來。瑪莎把牌洗得比剛才還仔細，溫尚翊把袖子往上捲，阿信把水果盤往旁邊挪，免得又有人一激動就掃到。你才剛拿起牌，諺明哥已經把自己的牌按花色排好。'),
@@ -1053,18 +1055,22 @@ const pokerRounds: [GroupRound, GroupRound, GroupRound] = [
     d('瑪莎', '妳要不要跟我聯手？這局先把諺明哥擋下來！'),
     d('溫尚翊', '你們兩個講那麼大聲，是當我聽不到喔？'),
   ], [
-    gc('諺明哥，你教我怎麼整理牌，才不會露餡啦。', 'yanming', '劉諺明', '先不要急著出，妳把牌分開看，會比較容易知道自己能接什麼。', 2),
-    gc('伸手指了指溫尚翊的眉毛，示意大家看他又動了一下。', 'wen', '溫尚翊', '妳不要跟石頭學啦！我哪有動？', 2),
-    gc('把椅子往瑪莎那邊挪，朝他比了個手勢，示意你們這局要聯手對付諺明哥。', 'masa', '瑪莎', '好啊！終於有人懂得團結了。諺明哥，這次我們不會讓你贏！', 2),
+    gc('溫尚翊，你眉毛剛剛又動了！你是不是拿到好牌？', 'wen', '溫尚翊', '妳不要跟石頭學啦！我哪有動？', 2),
+    gc('阿信，你拿牌遮臉也沒用，我看到你在偷笑啦。', 'ashin', '陳信宏', '哈哈，妳們兩個太好笑了啦。我沒有偷看喔，妳先出妳的。', 2),
+    gc('把椅子往瑪莎那邊挪，朝他比了個手勢，示意這局要聯手對付諺明哥。', 'masa', '瑪莎', '好啊！終於有人懂得團結了。諺明哥，這次我們不會讓你贏！', 2),
+    gc('石頭，你是不是也看見怪獸眉毛動了？', 'stone', '石錦航', '有啊，剛剛他拿到好牌的時候，眉毛真的動了一下。', 2),
+    gc('諺明哥，你教我怎麼整理牌，才不會露餡啦。', 'yanming', '劉諺明', '先不要急著出，妳把牌照大小排開，會比較容易看出能不能接。', 2),
   ]),
   groupRound('最後一把，宵夜誰買', [
     n('最後一把開始前，諺明哥把散在桌上的牌重新收齊，還特地點了一遍數量。阿信把最後幾瓣橘子分給大家，石頭替你把差點掉到地上的牌撿回來。溫尚翊把袖子再往上捲一點，瑪莎也跟著捲，兩個人像是準備上場比賽。'),
     d('劉諺明', '好，最後一把。輸的人不要賴帳，巷口那家還開著。'),
-    n('牌一張張落到桌上，瑪莎越打越激動，溫尚翊也開始用指節敲桌面。阿信一邊笑一邊提醒他們小聲一點，石頭則把水果盤又往旁邊移了一次。瑪莎的手肘一直壓著一張牌，阿信早就注意到了，卻先忍著沒拆穿。輪到你出牌時，五個人的視線竟然一起落到你手上，像是在等一個很重要的決定。'),
+    n('牌一張張落到桌上，瑪莎越打越激動，溫尚翊也開始用指節敲桌面。阿信一邊笑一邊提醒他們小聲一點，石頭則把水果盤又往旁邊移了一次。瑪莎的手肘一直壓著一張牌，阿信早就注意到了，卻先忍著沒拆穿。輪到你出牌時，五個人的視線竟然一起落到你手上，像是在等你決定要怎麼選。'),
   ], [
+    gc('把牌往溫尚翊面前一放，朝他挑了挑眉。', 'wen', '溫尚翊', '好啊，來啊。今天我就不信會輸給妳。', 2),
     gc('阿信，我這張要不要出？你幫我看一下啦。', 'ashin', '陳信宏', '哈哈，妳也太相信我了吧。好，我幫妳看一下，這張出下去就別反悔喔。', 2),
     gc('把瑪莎手肘底下壓著的牌抽出來，舉到大家面前。', 'masa', '瑪莎', '欸！那張是我剛剛拿錯的啦！妳不要亂講，先把牌還我！', 2),
-    gc('把牌往溫尚翊面前一放，朝他挑了挑眉。', 'wen', '溫尚翊', '好啊，來啊。今天我就不信會輸給妳。', 2),
+    gc('石頭，你剛剛是不是也看見瑪莎手肘底下那張牌？', 'stone', '石錦航', '嗯，我有看到一角。瑪莎，你先把手抬起來，大家看清楚再繼續。', 2),
+    gc('諺明哥，最後一局你來當裁判，幫我們看一下啦。', 'yanming', '劉諺明', '好，我來看。瑪莎先把手移開，大家看清楚再繼續，別急著吵。', 2),
   ]),
 ]
 
@@ -1123,7 +1129,7 @@ const initialProgress = (): Progress => ({
   sunsetGroup: initialGroup(), sunset: initialInteraction(), rivalCharacter: null, rivalry: initialInteraction(),
 })
 const isCharacter = (value: unknown): value is SeptemberCharacter => typeof value === 'string' && ORDER.includes(value as SeptemberCharacter)
-const validChoices = (value: unknown): value is number[] => Array.isArray(value) && value.every((item) => Number.isInteger(item) && item >= 0 && item <= 2)
+const validChoices = (value: unknown, maxIndex = 2): value is number[] => Array.isArray(value) && value.every((item) => Number.isInteger(item) && item >= 0 && item <= maxIndex)
 const validInteraction = (value: unknown): value is Interaction => {
   if (!value || typeof value !== 'object') return false
   const item = value as Partial<Interaction>
@@ -1140,19 +1146,19 @@ const validRivalry = (value: unknown): value is Interaction => {
     (item.pendingChoice === null || (Number.isInteger(item.pendingChoice) && Number(item.pendingChoice) >= 0 && Number(item.pendingChoice) <= 2)) &&
     validChoices(item.choices)
 }
-const validGroup = (value: unknown): value is GroupProgress => {
+const validGroup = (value: unknown, maxChoiceIndex = 2): value is GroupProgress => {
   if (!value || typeof value !== 'object') return false
   const item = value as Partial<GroupProgress>
   return Number.isInteger(item.roundIndex) && Number(item.roundIndex) >= 0 && Number(item.roundIndex) <= 2 &&
-    (item.pendingChoice === null || (Number.isInteger(item.pendingChoice) && Number(item.pendingChoice) >= 0 && Number(item.pendingChoice) <= 2)) &&
-    validChoices(item.choices)
+    (item.pendingChoice === null || (Number.isInteger(item.pendingChoice) && Number(item.pendingChoice) >= 0 && Number(item.pendingChoice) <= maxChoiceIndex)) &&
+    validChoices(item.choices, maxChoiceIndex)
 }
 function readProgress(): Progress {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as (Partial<Omit<Progress, 'version'>> & { version?: number }) | null
     const phases: Phase[] = ['trip-intro', 'station', 'train-picker', 'train-interaction', 'arrival', 'homestay-arrival', 'poker', 'homestay-picker', 'homestay-interaction', 'day-two-morning', 'scooter-picker', 'scooter-interaction', 'seaside-play', 'coast-photo', 'sunset-group', 'sunset-picker', 'sunset-interaction', 'sunset-rivalry', 'return', 'ending']
     if ((saved?.version === 2 || saved?.version === 3) && saved.phase && phases.includes(saved.phase) &&
-      validInteraction(saved.train) && validGroup(saved.poker) && validInteraction(saved.homestay) &&
+      validInteraction(saved.train) && validGroup(saved.poker, 4) && validInteraction(saved.homestay) &&
       validInteraction(saved.scooter) && validGroup(saved.sunsetGroup) && validInteraction(saved.sunset) &&
       (saved.photoChoice === null || (Number.isInteger(saved.photoChoice) && Number(saved.photoChoice) >= 0 && Number(saved.photoChoice) <= 4))) {
       const legacyVersion = saved.version === 2
