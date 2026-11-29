@@ -20,7 +20,7 @@ export type SeptemberSelection = {
 type Block = { kind: 'narration' | 'dialogue'; text: string; speaker?: string }
 type Choice = { kind: 'action' | 'dialogue'; text: string; response: Block[]; affection: number }
 type Round = { title: string; blocks: Block[]; choices: [Choice, Choice, Choice] }
-type GroupChoice = { kind: 'action'; text: string; target: SeptemberCharacter; affection: number; response: Block[] }
+type GroupChoice = { kind: 'action' | 'dialogue'; text: string; target: SeptemberCharacter; affection: number; response: Block[] }
 type GroupRound = { title: string; blocks: Block[]; choices: [GroupChoice, GroupChoice, GroupChoice] }
 type Interaction = { character: SeptemberCharacter | null; roundIndex: number; pendingChoice: number | null; choices: number[] }
 type GroupProgress = { roundIndex: number; pendingChoice: number | null; choices: number[] }
@@ -30,7 +30,7 @@ type Phase =
   | 'scooter-picker' | 'scooter-interaction' | 'seaside-play' | 'coast-photo' | 'sunset-group'
   | 'sunset-picker' | 'sunset-interaction' | 'sunset-rivalry' | 'return' | 'ending'
 type Progress = {
-  version: 2
+  version: 3
   phase: Phase
   train: Interaction
   poker: GroupProgress
@@ -58,7 +58,7 @@ const actionNarration = (text: string): string => {
 }
 const act = (text: string): Block => n(actionNarration(text))
 const isActionOption = (text: string): boolean =>
-  /^(把|把手|伸手|往|趁|故意|坐到|坐進|朝|跟上|跟著|反手|抬頭|靠到|坐下|站起|拿起|拿過|拉住|站到|走到|蹲下|靠近|拍|推|摸|撿起|先把|先拿|接過|抬手|低頭|將|用手|替|輕輕|慢慢|挪到|脫下|踩著|握住|轉過身|拿出)/.test(text.trim())
+  /^(直接把|把|將|伸手|反手|抬手|低頭|抬頭|坐(?:到|進|下|在)|站(?:起|到|在)|走(?:到|向|近|過)|跑(?:去|到)|跟(?:上|著)|拉(?:住|過)|抓(?:住|起)|握住|接過|拿起|拿過|拿出|放下|放到|推|挪|移|拍|摸|碰|輕輕|慢慢|脫下|穿上|踩著|靠(?:近|過|到)|轉身|轉過身|撿起|撥|勾|往|故意|趁|朝|用手|替)/.test(text.trim())
 const option = (text: string, speaker: string, reply: string, affection = 1): Choice => {
   const kind = isActionOption(text) ? 'action' : 'dialogue'
   return {
@@ -85,7 +85,7 @@ const routeRound = (
   ],
 })
 const gc = (text: string, target: SeptemberCharacter, speaker: string, reply: string, affection = 1): GroupChoice => ({
-  kind: 'action', text, target, affection, response: [d(speaker, reply)],
+  kind: isActionOption(text) ? 'action' : 'dialogue', text, target, affection, response: [d(speaker, reply)],
 })
 const groupRound = (title: string, blocks: Block[], choices: [GroupChoice, GroupChoice, GroupChoice]): GroupRound => ({ title, blocks, choices })
 
@@ -241,7 +241,7 @@ const trainRoutes: CharacterRecord = {
       ['好，那我先把相機交給妳。妳幫我按一下。', '我會把窗外也留進去，這樣比較像今天。', '可以。等一下我找個不會反光的角度。'],
       [1, 2, 2]),
     routeRound('車票上的日期', [
-      n('你們一起看剛才拍的幾張照片，石頭把車票拿來當書籤，順手在背面寫下日期。他把筆遞給你，讓你也寫一個小小的記號。你們的字靠在一起，墨水還沒乾，他便小心把票根放平。'),
+      n('你們聊起剛才拍下的窗外風景，石頭把車票拿來當書籤，順手在背面寫下日期。他把筆遞給你，讓你也寫一個小小的記號。你們的字靠在一起，墨水還沒乾，他便小心把票根放平。'),
       d('石錦航', '這樣回去看到，就知道是哪一天拍的了。'),
       n('他把票根收進相機袋外層，特地留了一個你容易拿到的位置。'),
     ], '石錦航',
@@ -313,12 +313,12 @@ const homestayRoutes: CharacterRecord = {
       ['妳少把責任推給我。好啦，我會敲門。', '蛤？妳是鬧鐘壞掉喔？……知道了啦。', '不會啦，大家一起來的，等妳一下又不會怎樣。']),
 
     routeRound('汽水瓶蓋', [
-      n('你手裡的汽水瓶蓋轉了兩圈還是打不開。溫尚翊本來在欄杆邊看海，聽見你小聲嘀咕，走過來把瓶子接過去。他用掌根抵住瓶蓋一扭，喀一聲就開了，還故意把瓶子舉高一點不讓你立刻拿回去。'),
+      n('你拿起另一瓶汽水，瓶蓋轉了兩圈還是打不開。溫尚翊本來在欄杆邊看海，聽見你小聲嘀咕，走過來把瓶子接過去。他用掌根抵住瓶蓋一扭，喀一聲就開了，還故意把瓶子舉高一點不讓你立刻拿回去。'),
       d('溫尚翊', '這樣也打不開喔？妳到底有沒有吃飯啊。'),
       n('他把瓶子遞回來時，指尖碰到你的手背，冰涼的瓶身在掌心凝了一層水珠。'),
     ], '溫尚翊',
       ['你不要趁機笑我啦。', '那你餵我喝一口好了。', '你手很冰欸，剛剛是不是也拿冰的？'],
-      ['我哪有笑？我是在合理懷疑妳的力氣。', '蛤？妳自己喝啦，少來。……瓶口在這邊。', '還好吧。妳拿著就好，不要一直滴到衣服上。'],
+      ['我哪有笑？我是在合理懷疑妳的力氣。', '蛤？妳自己喝啦，少來。……瓶口在這邊。', '剛剛幫妳拿瓶子才碰到冰的啦。妳喝妳的，別一直滴到衣服上。'],
       [1, 2, 1]),
     routeRound('陽台燈下', [
       n('屋裡又傳來瑪莎嚷嚷著要重開一局的聲音。溫尚翊朝裡面看了一眼，沒有馬上回去，反而把陽台的燈打開。暖黃的光落在你們腳邊，他站得離你不遠，手裡的汽水已經喝掉大半。'),
@@ -372,7 +372,7 @@ routeRound('被藏起來的牌', [
       d('瑪莎', '看什麼？我臉上有寫字喔？'),
       n('他把水瓶擰開，還沒喝一口，你已經盯上他外套口袋。'),
     ], '瑪莎',
-      ['趁他轉身時，伸手把藏起來的牌抽走。', '你是不是把好牌藏起來了？', '把手掌攤開，叫他自己交代。'],
+      ['趁他轉身時，伸手把藏起來的牌抽走。', '你是不是把好牌藏起來了？', '把手掌攤開，等他自己把口袋裡的牌拿出來。'],
       ['欸！妳什麼時候看到的？還我啦！', '蛤？妳有證據嗎？不要亂講欸。', '妳這樣很像在搜查欸，等一下，真的要看喔？'],
       [2, 1, 2]),
     routeRound('追過走廊', [
@@ -518,7 +518,7 @@ const scooterRoutes: CharacterRecord = {
     routeRound('停在海岸邊', [
       n('前面有一處能安全停車的空地，溫尚翊先打方向燈，確認後方沒車才把小綿羊靠邊停好。他下車後沒有先看海，反而伸手扶住你的手肘，等你踩穩地面才鬆開。'),
       d('溫尚翊', '慢慢來啦，地上有碎石。'),
-      n('你摘下安全帽，頭髮被壓得亂七八糟。他看了一眼就笑，伸手替你把黏在嘴角的髮絲撥開，指尖停了半秒才裝作只是順手。'),
+      n('你摘下安全帽，頭髮被壓得亂七八糟。他看了一眼就笑，伸手指了指你嘴邊翹起來的髮絲，示意你自己撥開，指尖卻在半空停了半秒才收回去。'),
     ], '溫尚翊',
       ['你剛剛明明是在看我。', '那你幫我整理好再去看海。', '你笑什麼啦，你自己的也很亂。'],
       ['我是看妳有沒有被風吹到眼睛啦。……不然咧？', '蛤？很會使喚人欸。好啦，頭低一點。', '我這個叫自然，妳那個叫被風吹到失控。'],
@@ -546,7 +546,7 @@ const scooterRoutes: CharacterRecord = {
       n('他從後照鏡看了你一眼，確認你坐穩後才把視線放回前方。海風把他的衣角吹起來，你的手指也跟著碰到他的腰側。'),
     ], '陳信宏',
       ['我怕你會覺得很奇怪。', '你騎得好穩喔。', '往他身邊靠近一點，貼近耳邊說話。'],
-      ['不會啊，妳坐穩比較重要。真的不用想太多。', '哈哈，還好啦。我有看到前面的路況。', '可以啊，妳自己覺得舒服就好。']),
+      ['不會啊，妳坐穩比較重要。真的不用想太多。', '哈哈，還好啦。我有看到前面的路況。', '哈哈，這樣就聽得到啦。妳要說什麼？']),
     routeRound('那片海先停下來', [
       n('你看見右邊的海忽然變得很開闊，忍不住抬手指了一下。阿信順著你的方向看過去，沒有邊騎邊回頭，只先打方向燈，找到前面能停車的空地才慢慢靠過去。'),
       d('陳信宏', '我也看到了。這裡停一下好了，妳剛剛一直想看那邊。'),
@@ -578,8 +578,8 @@ const scooterRoutes: CharacterRecord = {
       d('瑪莎', '好了，現在比較像要去環島的人了。剛剛那個角度很像要去搶銀行。'),
       n('你伸手去摸帽沿，他也低頭整理自己的安全帽，結果自己的帽子反而歪得更誇張。'),
     ], '瑪莎',
-      ['你自己的才歪了吧？', '你剛剛是不是在偷笑？', '那你幫我拍一下，我要檢查。'],
-      ['我這叫有個性，妳不懂。', '妳戴安全帽的樣子真的很好笑欸。', '拍什麼啦，先上車，等一下再拍。']),
+      ['你自己的才歪了吧？', '你剛剛是不是在偷笑？', '那你幫我看一下，這樣真的戴正了嗎？'],
+      ['我這叫有個性，妳不懂。', '妳戴安全帽的樣子真的很好笑欸。', '好啦，轉過來，我看一下。……這次終於像樣了。']),
     routeRound('抓這麼緊喔', [
       n('瑪莎起步前回頭確認你坐好沒有，才慢慢把車牽出巷口。經過一段接縫路面時，車尾震了一下，你下意識抓住他的腰。他肩膀立刻繃緊，下一秒卻故意用很平常的語氣開口。'),
       d('瑪莎', '欸，妳抓這麼緊，我又不會突然消失。'),
@@ -593,7 +593,7 @@ const scooterRoutes: CharacterRecord = {
       d('瑪莎', '拿去啦。我怕妳等一下又怪我把妳吹成這樣。'),
       n('你踮腳去拿，他這才把梳子放進你手裡，順手把卡在帽帶裡的髮絲拉出來。'),
     ], '瑪莎',
-      ['你怎麼會隨身帶梳子？', '趁他停車時，把梳子遞給他，讓他幫我整理瀏海。', '謝謝啦，這次算你有良心。'],
+      ['你怎麼會隨身帶梳子？', '把梳子遞回去，讓他幫我整理瀏海。', '謝謝啦，這次算你有良心。'],
       ['民宿拿的啦。妳不要問那麼多，快整理。', '蛤？妳真的很會使喚人欸……好啦，頭低一點。', '記得喔，我今天已經幫妳很多次了。'],
       [1, 2, 1]),
     routeRound('後照鏡裡的眼神', [
@@ -627,14 +627,14 @@ const scooterRoutes: CharacterRecord = {
       n('他沒有催你，只把車速維持得很穩。等路面直了，才輕輕提醒你可以扶在他的腰側，會比抓後面安全。'),
     ], '石錦航',
       ['你是不是怕我掉下去？', '好啦，我等一下再看。', '伸手拉住他的衣角，指向前面那片海。'],
-      ['會啊，妳坐在後面，我當然要注意。', '嗯，前面有個地方可以停，視野很好。', '可以啊，今天本來就不用趕時間。'],
+      ['會啊，妳坐在後面，我當然要注意。', '嗯，前面有個地方可以停，視野很好。', '我看到了，前面有個地方可以停，我們慢慢過去。'],
       [2, 1, 2]),
     routeRound('把海拍下來', [
       n('石頭把車停在一處視野很好的地方，先確認車子靠穩，才拿出掛在肩上的相機。他對著海面調了一下焦距，接著把相機遞給你，問你想不想也拍一張。'),
       d('石錦航', '這邊的光很好。妳要不要也拍一張？我幫妳看角度。'),
       n('你把相機舉起來時，他沒有站到鏡頭前面，而是走到你身邊，伸手替你把相機帶從手腕旁邊理開。'),
     ], '石錦航',
-      ['那你站過來，我想把你也拍進去。', '你先幫我拍一張跟海的合照。', '我想自己拍，你在旁邊教我。'],
+      ['那你站過來，我想把你也拍進去。', '你先幫我拍一張跟海的照片。', '我想自己拍，你在旁邊教我。'],
       ['好啊，我站這邊。妳慢慢取景。', '可以，妳往前一點，海面會剛好在後面。', '好，我看著妳拍。按快門前先穩住手。'],
       [2, 2, 1]),
     routeRound('下車時的手', [
@@ -663,7 +663,7 @@ const scooterRoutes: CharacterRecord = {
       ['你準備得也太周到了吧。', '那我就放心坐你的車了。', '你不要一直忙，自己也要注意安全。'],
       ['習慣而已，安全的事情先確認好比較放心。', '好，妳坐好就行。', '我會注意，妳也記得抓穩。']),
     routeRound('海岸線的彎', [
-      n('車子沿著海岸前進，海風把你的外套吹得鼓起來。諺明哥從後照鏡看見你一直拉衣角，便把速度放慢，經過彎道前先提醒你坐穩。你伸手扶住他的腰側，指尖隔著衣料碰到他繃緊的外套。'),
+      n('車子沿著海岸前進，海風把你的外套吹得鼓起來。諺明哥從後照鏡看見你一直拉衣角，便把速度放慢，經過彎道前先提醒你坐穩。你先伸手扶住後座扶手，指尖因為路面顛簸而慢慢收緊。'),
       d('劉諺明', '抓著就好，不用客氣。這段路我會慢慢騎。'),
       n('他沒有回頭，只在後照鏡裡確認你坐好了，接著才平順地帶過彎道。'),
     ], '劉諺明',
@@ -712,7 +712,7 @@ routeRound('從熱鬧裡走出來', [
       d('溫尚翊', '欸！小心啦！'),
       n('他握得很緊，等你站穩才低頭看了一眼你的腳。海風把他的頭髮吹亂，他卻像沒發現一樣。'),
     ], '溫尚翊',
-      ['反手握住他的手，說我沒事。', '你剛剛反應也太快了吧。', '低頭看著兩個人還握在一起的手。'],
+      ['反手握住他的手，等自己站穩後才抬頭看他。', '你剛剛反應也太快了吧。', '低頭看著兩個人還握在一起的手。'],
       ['妳先站好，不要急著講話。', '不然咧？真的跌下去怎麼辦。', '……看什麼啦，先走到乾一點的地方。'],
       [2, 1, 2]),
     routeRound('手還沒有放開', [
@@ -751,10 +751,10 @@ routeRound('從熱鬧裡走出來', [
       n('他把吉他稍微往你這邊靠，讓你看清楚左手按弦的位置。你試著按了一次，指尖卻總是差一點。他沒有直接替你擺好，而是用自己的手指在琴頸旁邊比給你看。'),
       d('陳信宏', '這裡再往下一格，對，就是這樣。妳看，聲音是不是比較乾淨？'),
     ], '陳信宏',
-      ['坐到他身邊，把手指放到琴弦上再試一次。', '我的手指好像不太聽話。', '把手指放到他的手指旁邊，跟著他重新按一次和弦。'],
+      ['把手指放到琴弦上，再試一次。', '我的手指好像不太聽話。', '把手指放到他的手指旁邊，跟著他重新按一次和弦。'],
       ['好啊，我慢慢來，妳不用急。', '第一次都這樣啦，按久一點就會習慣。', '哈哈，好，這樣有比較看得到嗎？']),
     routeRound('海風裡的約定', [
-      n('阿信把吉他收進袋子前，拿出剛才在火車上畫的那張小紙條，背面又補了幾個和弦。他說回台北後想把旋律整理完整，等有空再彈給你聽。'),
+      n('阿信把木吉他靠在身旁，拿出剛才在火車上畫的那張小紙條，背面又補了幾個和弦。他說回台北後想把旋律整理完整，等有空再彈給你聽。'),
       d('陳信宏', '妳到時候要記得喔，不可以說忘記了。'),
     ], '陳信宏',
       ['我才不會忘記。', '那我等你完成。', '你要先答應我，完成後第一個彈給我聽。'],
@@ -788,8 +788,8 @@ routeRound('從熱鬧裡走出來', [
       n('你伸手去拿他放在琴袋上的撥片，瑪莎故意用手掌蓋住，說這是他的戰利品。你們一來一回，最後他把撥片放到你手心，卻沒有立刻鬆手。'),
       d('瑪莎', '拿去啦，妳到底要不要？'),
     ], '瑪莎',
-      ['伸手去搶他手裡的撥片，故意不肯鬆手。', '你不放手我怎麼拿？', '那你送我好了。'],
-      ['我有放啊，是妳自己抓太慢。', '妳真的很會找麻煩欸。……好啦，給妳。', '蛤？妳很會欸。拿去啦，反正我還有。']),
+      ['把撥片握緊，故意不肯先鬆開他的手。', '你不放手我怎麼拿？', '那你送我好了。'],
+      ['妳拿到撥片就好了，還抓著我幹嘛啦？', '妳真的很會找麻煩欸。……好啦，給妳。', '蛤？妳很會欸。拿去啦，反正我還有。']),
     routeRound('不想散場', [
       n('夕陽剩下一小截時，瑪莎把琴袋拉鍊拉好，卻沒有馬上站起來。他用鞋尖撥了撥沙子，問你回去之後會不會又忙到沒空出門。'),
       d('瑪莎', '下次要約就早點講，不要每次都臨時起意。'),
@@ -802,8 +802,8 @@ routeRound('從熱鬧裡走出來', [
       d('瑪莎', '妳真的很故意欸！我剛剛差點被妳害到彈錯。'),
       n('他伸手用琴袋邊緣輕輕碰了碰你的膝蓋，像是在報復，卻沒有真的用力。'),
     ], '瑪莎',
-      ['那你再唱一次，我要錄下來笑你。', '明明是你先笑的，還敢說我。', '你剛剛笑起來很好看欸。'],
-      ['妳敢錄我就把妳唱錯的那段也錄起來。', '我那是被妳氣笑的，差很多。', '……妳今天講話怎麼突然這麼奇怪？'],
+      ['那你再唱一次，我要把你剛剛那個音記下來。', '明明是你先笑的，還敢說我。', '你剛剛笑起來很好看欸。'],
+      ['妳敢記我就把妳唱錯的那段也記起來。', '我那是被妳氣笑的，差很多。', '……妳今天講話怎麼突然這麼奇怪？'],
       [1, 2, 2]),
     routeRound('回去前的節拍', [
       n('大家開始把樂器裝回琴袋，瑪莎卻拿著撥片在掌心敲出剛才的節奏。你跟著打了兩下，他立刻把手伸過來，示意你跟他一起數拍子。'),
@@ -815,27 +815,27 @@ routeRound('從熱鬧裡走出來', [
       [2, 1, 2]),
   ],
   stone: [
-    routeRound('照片裡的海', [
-      n('石頭把相機裡的底片盒收好，拿出剛才拍的幾張照片給你看。他停在一張夕陽落到海面的畫面，指尖輕輕點了點照片邊緣，說這張他很喜歡。'),
-      d('石錦航', '這張光線很剛好，海面有一點金色。'),
+    routeRound('取景框裡的海', [
+      n('石頭把相機背帶繞回手腕，蹲下來確認過片輪有沒有轉到位。你湊過去看，他把相機抬起來，讓你從取景窗裡看見海面上那道金光。'),
+      d('石錦航', '剛剛取景的時候，海面剛好有一點金色。'),
     ], '石錦航',
-      ['我也喜歡，可以洗一張給我嗎？', '你是不是每個地方都想拍下來？', '那你幫我拍一張跟海的合照。'],
+      ['等洗出來，可以給我一張嗎？', '你是不是每個地方都想拍下來？', '那你幫我拍一張跟海的照片。'],
       ['可以啊，我多洗一張給妳。', '不是每個地方啦，有些時候只是覺得值得留著。', '好，妳站那邊，光剛好落在肩膀上。']),
     routeRound('安靜坐一會兒', [
       n('你們沿著海邊走了一小段，石頭把步子放得很慢，讓你可以停下來看潮水退去。浪花碰到鞋尖時，你往後縮了一下，他伸手扶住你的手腕，等你站穩才放開。'),
       d('石錦航', '小心，這裡的石頭有點滑。'),
     ], '石錦航',
       ['你剛剛扶我那一下很及時。', '脫下鞋子，沿著海邊慢慢走到他身旁。', '我想把這裡記下來。'],
-      ['還好有扶到。妳慢慢走，不用急。', '好啊，走到前面那塊平一點的地方就回來。', '我也想。回去可以把照片和今天寫在一起。']),
+      ['還好有扶到。妳慢慢走，不用急。', '好啊，走到前面那塊平一點的地方就回來。', '我也想。回去可以把今天寫下來。']),
     routeRound('明天回台北', [
-      n('天色暗下來，石頭把相機收好，卻把那張六人合照的底片編號寫在小本子上。他說等洗出來會先讓你看，因為你今天一直問照片拍得怎麼樣。'),
-      d('石錦航', '這張我會好好洗出來。妳也有在裡面，記得跟我拿。'),
+      n('天色慢慢暗下來，石頭把相機收好，順手在小本子上記下今天拍過的海邊位置。他說等一下最後那張六人合照要留給大家，回台北沖洗好了會先拿給你看，因為你一路都很期待。'),
+      d('石錦航', '等一下最後那張合照我會好好拍。回台北洗出來，妳第一個看。'),
     ], '石錦航',
       ['那你不可以忘記喔。', '我想把它放進日記裡。', '等照片洗好，我們再一起看。'],
       ['不會忘。底片我已經另外收好了。', '好啊，這趟旅行很值得留一頁。', '可以，到時候我拿來給妳挑。']),
 
     routeRound('照片背後的字', [
-      n('石頭把相機袋打開，拿出一本小小的記事本，記下今天的日期和海邊的位置。他問你想不想也留一句話，等照片洗出來後寫在背面。你接過筆時，他替你壓住被風吹得一直翻頁的紙角。'),
+      n('石頭把相機袋打開，拿出一本小小的記事本，記下今天的日期和海邊的位置。他問你要不要先在記事本上留一句話，等照片洗出來後再抄到背面。你接過筆時，他替你壓住被風吹得一直翻頁的紙角。'),
       d('石錦航', '不用寫得很完整，想到什麼就好。'),
       n('你寫完把筆還給他，他低頭讀了一遍，沒有笑你，只把那一頁仔細夾好。'),
     ], '石錦航',
@@ -865,7 +865,7 @@ routeRound('從熱鬧裡走出來', [
       ['你不要放慢啦，我想跟上你。', '這樣是不是好多了？', '拿起旁邊的鼓棒，跟著他敲四拍。'],
       ['好，那我再打一次，妳跟著聽。', '有，這次很穩了。', '來，這次我們一起。']),
     routeRound('把今天收進記憶', [
-      n('最後一點夕陽落到海面後，諺明哥把鼓棒收回袋子。他看著大家還在討論剛才的旋律，笑著說這趟旅行很值得。你問他是不是也玩得開心，他點點頭。'),
+      n('最後一點夕陽落到海面後，諺明哥把鼓棒放在身旁，沒有急著收回袋子。他看著大家還在討論剛才的旋律，笑著說這趟旅行很值得。你問他是不是也玩得開心，他點點頭。'),
       d('劉諺明', '難得大家都有空，能一起出來走走就很好。'),
     ], '劉諺明',
       ['下次還要一起來。', '你今天也有玩到吧？', '謝謝你帶我們來這裡。'],
@@ -1017,8 +1017,8 @@ const rivalryRoutes: Record<SeptemberCharacter, [Round, Round, Round]> = {
       d('劉諺明', '我剛剛本來想陪妳走一段，不過看妳有人陪，就先讓妳聊完。'),
       n('他說得坦然，沒有責怪的意思，只是把自己的想法也告訴你。'),
     ], '劉諺明',
-      ['下次你可以直接邀我，不用等。', '把他手裡的袋子接過來，示意他坐下休息。', '我其實也想跟你單獨聊聊。'],
-      ['好，那我下次就不客氣了。', '好，謝謝妳。妳今天也該玩，不用一直替我拿東西。', '那我們等一下慢慢聊，不用趕。'],
+      ['下次你可以直接邀我，不用等。', '把水瓶遞給他，示意他也休息一下。', '我其實也想跟你單獨聊聊。'],
+      ['好，那我下次就不客氣了。', '謝謝。妳也坐下來，別只顧著照顧我。', '那我們等一下慢慢聊，不用趕。'],
       [2, 2, 2]),
     routeRound('站到大家中間', [
       n('瑪莎已經在遠處催大家拍照。諺明哥站起來，替你把被風吹歪的背包帶拉正，接著朝大家的方向抬了抬下巴。'),
@@ -1039,51 +1039,46 @@ const pokerRounds: [GroupRound, GroupRound, GroupRound] = [
     n('溫尚翊伸手把他手裡的牌按回桌面，說他剛剛頭都快伸到自己手上了。瑪莎立刻喊冤，阿信笑得肩膀一直抖，手裡的牌差點掉下來。石頭原本安安靜靜整理牌，忽然甩出一手，把其他人都堵住。'),
     d('瑪莎', '不是吧？石頭你來真的？'),
     d('石錦航', '剛好有牌而已。'),
-    n('你趕緊低頭看自己的牌，發現只剩最後兩張。溫尚翊湊過來想看，你立刻把牌護住；瑪莎趁你們爭論，啪地一下把最後一張打出去。'),
-    d('瑪莎', '好了！我贏了！'),
-    n('他得意地把牌收回去，阿信笑著搖頭，諺明哥則提醒他不要趁亂出牌。'),
+    n('你低頭看自己的牌，發現只剩最後兩張。溫尚翊湊過來想看，你立刻把牌護住；瑪莎趁你們爭論，把最後一張牌啪地放在桌邊，手掌還壓著牌堆，得意地看著你。'),
+    d('瑪莎', '這局差不多是我的了吧？'),
+    n('諺明哥伸手攔住他，說還沒算清楚。大家的目光又回到你手裡那兩張牌上，像是在等你決定要怎麼出。'),
   ], [
-    gc('趁瑪莎伸手收牌時，把牌堆往自己這邊拉，叫他先把規則講清楚。', 'masa', '瑪莎', '欸！妳怎麼第一局就針對我？我這是正常發揮好不好！', 2),
-    gc('把自己的牌護在胸前，轉頭叫溫尚翊不准再偷看。', 'wen', '溫尚翊', '蛤？我是在提醒妳欸。妳自己出錯牌還怪我喔？', 2),
-    gc('把最後兩張牌攤給石頭看，請他幫你想想怎麼出。', 'stone', '石錦航', '我看看。這張先留著，等瑪莎出完妳再接，應該還有機會。', 2),
+    gc('趁瑪莎伸手收牌時，把牌堆往自己這邊拉。', 'masa', '瑪莎', '欸！妳怎麼第一局就針對我？我這是正常發揮好不好！', 2),
+    gc('把自己的牌護在胸前，瞪了溫尚翊一眼。', 'wen', '溫尚翊', '蛤？我是在提醒妳欸。妳自己出錯牌還怪我喔？', 2),
+    gc('石頭，幫我看一下，這兩張怎麼出？', 'stone', '石錦航', '我看看。這張先留著，等瑪莎出完妳再接，應該還有機會。', 2),
   ]),
   groupRound('第二局，諺明哥才是高手', [
     n('第二局開始後，大家明顯認真起來。瑪莎把牌洗得比剛才還仔細，溫尚翊把袖子往上捲，阿信把水果盤往旁邊挪，免得又有人一激動就掃到。你才剛拿起牌，諺明哥已經把自己的牌按花色排好。'),
-    n('這一局他幾乎沒怎麼說話，卻每次都剛好接住別人的牌。最後一張落下時，竟然是諺明哥先把手裡的牌放空。'),
-    d('瑪莎', '諺明哥，你是不是偷偷練過？'),
-    d('劉諺明', '沒有啊。'),
-    d('瑪莎', '那你怎麼都不輸？'),
-    d('劉諺明', '可能是你們太容易看出來在想什麼了。'),
-    n('溫尚翊立刻不服，說自己哪有。石頭笑著補了一句，說他每次拿到好牌，眉毛就會動一下。你一下轉頭看向溫尚翊，阿信已經笑到趴在桌上。'),
-    d('你', '真的欸！'),
-    d('溫尚翊', '妳們兩個不要亂講！'),
+    n('諺明哥出牌很穩，幾乎每次都剛好接住別人的牌。你低頭看著自己剩下的幾張，瑪莎從桌子底下用鞋尖碰了碰你，像是在問要不要聯手。溫尚翊正盯著自己的牌，眉毛卻不自覺動了一下，石頭看見後忍住笑，阿信則把牌立起來遮住半張臉。輪到你出牌時，大家都等著看你怎麼選。'),
+    d('瑪莎', '妳要不要跟我聯手？這局先把諺明哥擋下來！'),
+    d('溫尚翊', '你們兩個講那麼大聲，是當我聽不到喔？'),
   ], [
-    gc('把牌往諺明哥面前推一點，請他教你怎麼整理才不會露餡。', 'yanming', '劉諺明', '先不要急著出，妳把牌分開看，會比較容易知道自己能接什麼。', 2),
-    gc('伸手指了指溫尚翊的眉毛，故意提醒他現在又動了一下。', 'wen', '溫尚翊', '妳不要跟石頭學啦！我哪有動？', 2),
+    gc('諺明哥，你教我怎麼整理牌，才不會露餡啦。', 'yanming', '劉諺明', '先不要急著出，妳把牌分開看，會比較容易知道自己能接什麼。', 2),
+    gc('伸手指了指溫尚翊的眉毛，示意大家看他又動了一下。', 'wen', '溫尚翊', '妳不要跟石頭學啦！我哪有動？', 2),
     gc('把椅子往瑪莎那邊挪，朝他比了個手勢，示意你們這局要聯手對付諺明哥。', 'masa', '瑪莎', '好啊！終於有人懂得團結了。諺明哥，這次我們不會讓你贏！', 2),
   ]),
   groupRound('最後一把，宵夜誰買', [
     n('最後一把開始前，諺明哥把散在桌上的牌重新收齊，還特地點了一遍數量。阿信把最後幾瓣橘子分給大家，石頭替你把差點掉到地上的牌撿回來。溫尚翊把袖子再往上捲一點，瑪莎也跟著捲，兩個人像是準備上場比賽。'),
     d('劉諺明', '好，最後一把。輸的人不要賴帳，巷口那家還開著。'),
-    n('牌一張張落到桌上，瑪莎越打越激動，溫尚翊也開始用指節敲桌面。阿信一邊笑一邊提醒他們小聲一點，石頭則把水果盤又往旁邊移了一次。輪到你出牌時，五個人的視線竟然一起落到你手上，像是在等一個很重要的決定。'),
+    n('牌一張張落到桌上，瑪莎越打越激動，溫尚翊也開始用指節敲桌面。阿信一邊笑一邊提醒他們小聲一點，石頭則把水果盤又往旁邊移了一次。瑪莎的手肘一直壓著一張牌，阿信早就注意到了，卻先忍著沒拆穿。輪到你出牌時，五個人的視線竟然一起落到你手上，像是在等一個很重要的決定。'),
   ], [
-    gc('把最後一張牌推到阿信面前，請他替你選，自己先閉上眼睛。', 'ashin', '陳信宏', '哈哈，妳也太相信我了吧。好，那我幫妳選這張，等一下不要怪我喔。', 2),
-    gc('把瑪莎剛剛藏在手肘底下的牌抽出來，當場宣布抓到現行犯。', 'masa', '瑪莎', '欸！那張是掉下去的啦！妳不要亂講，先把牌還我！', 2),
-    gc('把牌往溫尚翊面前一放，挑釁他今天一定要分出勝負。', 'wen', '溫尚翊', '好啊，來啊。今天我就不信會輸給妳。', 2),
+    gc('阿信，我這張要不要出？你幫我看一下啦。', 'ashin', '陳信宏', '哈哈，妳也太相信我了吧。好，我幫妳看一下，這張出下去就別反悔喔。', 2),
+    gc('把瑪莎手肘底下壓著的牌抽出來，舉到大家面前。', 'masa', '瑪莎', '欸！那張是我剛剛拿錯的啦！妳不要亂講，先把牌還我！', 2),
+    gc('把牌往溫尚翊面前一放，朝他挑了挑眉。', 'wen', '溫尚翊', '好啊，來啊。今天我就不信會輸給妳。', 2),
   ]),
 ]
 
 const sunsetGroupRounds: [GroupRound, GroupRound, GroupRound] = [
   groupRound('把練團室搬到海邊', [
-    n('拍完合照後，大家先把小綿羊牽回民宿，拿了樂器和譜紙，再一起走到海邊一處避風的空地。太陽還掛在海面上，大家開始把樂器往乾燥的石面上搬。溫尚翊把效果器和導線放到乾燥的石面上，阿信抱著木吉他找位置，石頭蹲下來幫忙理線。瑪莎扛著 Bass 走到一半就停住，故意把琴盒往溫尚翊那邊一靠。'),
+    n('在海邊玩了一陣後，大家把小綿羊牽回民宿，拿了樂器和譜紙，再一起走到海邊一處避風的空地。太陽還掛在海面上，大家開始把樂器往乾燥的石面上搬。溫尚翊把效果器和導線放到乾燥的石面上，阿信抱著木吉他找位置，石頭蹲下來幫忙理線。瑪莎扛著 Bass 走到一半就停住，故意把琴盒往溫尚翊那邊一靠。'),
     d('瑪莎', '我手快斷了，怪獸，幫我一下。'),
     d('溫尚翊', '你剛剛不是說這個重量還好？'),
     n('瑪莎立刻把琴盒往回拉，差點自己踉蹌一步。阿信伸手扶住琴盒，笑到彎下腰；石頭把被風吹走的譜紙壓在相機袋底下。諺明哥把小打擊樂器放好，還不忘提醒大家別把導線拖進沙裡。'),
     d('劉諺明', '先把東西放穩，等一下真的要彈，別讓海風先把我們的器材帶走。'),
   ], [
     gc('跑去幫怪獸把導線理好，故意把最長的那條繞到他腳邊。', 'wen', '溫尚翊', '妳不要亂繞啦，等一下我真的會被妳害到。……拿那個接頭給我就好。', 2),
-    gc('坐到阿信旁邊，拍了拍身邊的石頭，請他先彈一小段。', 'ashin', '陳信宏', '好啊，等我把弦調好。妳先坐這邊，這裡比較不會被風吹到沙。', 2),
-    gc('走到瑪莎旁邊，伸手試著抬一下 Bass，問他到底有多重。', 'masa', '瑪莎', '妳現在知道了吧？不要只會在旁邊說風涼話，來，幫我拿一下。', 2),
+    gc('坐到阿信旁邊，拍了拍身邊空位，示意他先彈一小段。', 'ashin', '陳信宏', '好啊，等我把弦調好。妳先坐這邊，這裡比較不會被風吹到沙。', 2),
+    gc('走到瑪莎旁邊，伸手試著抬一下 Bass。', 'masa', '瑪莎', '妳現在知道了吧？不要只會在旁邊說風涼話，來，幫我拿一下。', 2),
   ]),
   groupRound('第一段旋律，有人搶拍', [
     n('幾個人總算把音調好。阿信先彈出一段木吉他的和弦，溫尚翊接上電吉他的旋律，石頭把節奏補得乾淨又穩。瑪莎原本還在抱怨手指被弦磨得痛，一碰到 Bass 卻立刻跟上，諺明哥用鼓棒敲著木箱，把大家的拍子兜在一起。'),
@@ -1093,7 +1088,7 @@ const sunsetGroupRounds: [GroupRound, GroupRound, GroupRound] = [
     n('諺明哥敲了兩下木箱，示意大家從頭再來。這次瑪莎故意把低音彈得特別大聲，溫尚翊回他一個更響的和弦，阿信笑到差點唱錯拍。'),
   ], [
     gc('跟著阿信的和弦輕輕唱起來，故意把最後一個音拖長。', 'ashin', '陳信宏', '欸，妳真的有跟上耶。不要停，剛剛那樣很好聽。', 2),
-    gc('朝怪獸比個大拇指，說他剛剛那個轉音最帥。', 'wen', '溫尚翊', '妳不要突然講這種話啦……看前面，等一下又錯拍。', 2),
+    gc('剛剛那個轉音超帥的！', 'wen', '溫尚翊', '妳不要突然講這種話啦……看前面，等一下又錯拍。', 2),
     gc('故意把瑪莎的低音哼得很誇張，還學他剛才皺眉的樣子。', 'masa', '瑪莎', '妳那個是什麼聲音啦？不要破壞我的低音好不好！', 2),
   ]),
   groupRound('最後一遍，唱到日落', [
@@ -1103,19 +1098,19 @@ const sunsetGroupRounds: [GroupRound, GroupRound, GroupRound] = [
     d('溫尚翊', '你不要吵啦，不然你來唱。'),
     n('石頭沒有急著接話，只把和弦重新接起來。諺明哥敲了兩下木箱，大家又一起進來。你也跟著唱，唱到一半被瑪莎的表情逗笑，整段旋律又散成一片笑聲。太陽慢慢落到海面，沒有人急著喊停。'),
   ], [
-    gc('說想再聽一次阿信剛剛唱的那一段，還把木吉他往他那邊推近一點。', 'ashin', '陳信宏', '好啊，這次我記得下一句了。妳要一起唱喔。', 2),
-    gc('把怪獸的撥片遞回去，提醒他剛剛有一段明明是他自己搶拍。', 'wen', '溫尚翊', '誰搶拍？我剛剛明明彈得最好。妳才不要在旁邊亂記。', 2),
-    gc('請石頭把剛才那段旋律記下來，說下次還要一起彈。', 'stone', '石錦航', '好啊，我記下來。下次大家有空，再把它接完整。', 2),
+    gc('阿信，剛剛那一段可以再唱一次嗎？', 'ashin', '陳信宏', '好啊，這次我記得下一句了。妳要一起唱喔。', 2),
+    gc('你剛剛有一段明明是自己搶拍欸。', 'wen', '溫尚翊', '誰搶拍？我剛剛明明彈得最好。妳才不要在旁邊亂記。', 2),
+    gc('石頭，剛剛那段可以幫忙記下來嗎？下次還要一起彈。', 'stone', '石錦航', '好啊，我記下來。下次大家有空，再把它接完整。', 2),
   ]),
 ]
 
 
 const photoChoices: [GroupChoice, GroupChoice, GroupChoice, GroupChoice, GroupChoice] = [
-  gc('拉住溫尚翊的外套袖子，叫他站近一點，不要躲到最旁邊。', 'wen', '溫尚翊', '我哪有躲？……好啦，妳站中間一點，這樣才拍得到。', 2),
+  gc('拉住溫尚翊的外套袖子，把他往自己身邊拉近一點。', 'wen', '溫尚翊', '我哪有躲？……好啦，妳站中間一點，這樣才拍得到。', 2),
   gc('朝阿信招招手，讓他站到你旁邊一起看鏡頭。', 'ashin', '陳信宏', '好啊，我站這裡。妳頭髮被風吹起來了，等一下我提醒妳。', 2),
-  gc('抓住瑪莎的手臂，不准他趁倒數時跑去躲鏡頭。', 'masa', '瑪莎', '欸！我哪有要躲？妳先放手啦……好啦，站這裡。', 2),
-  gc('站到石頭旁邊，請他也不要只顧著按快門，這次要一起入鏡。', 'stone', '石錦航', '好，我把定時器設好就過去。妳幫我留個位置。', 2),
-  gc('把諺明哥拉到大家中間，說這張照片不能少了他。', 'yanming', '劉諺明', '好，這次我不站外面了。大家靠近一點，才不會有人被切掉。', 2),
+  gc('抓住瑪莎的手臂，把他留在鏡頭前。', 'masa', '瑪莎', '欸！我哪有要躲？妳先放手啦……好啦，站這裡。', 2),
+  gc('站到石頭旁邊，拉住他的袖子，示意他也要入鏡。', 'stone', '石錦航', '好，我把定時器設好就過去。妳幫我留個位置。', 2),
+  gc('把諺明哥拉到大家中間，替他留出位置。', 'yanming', '劉諺明', '好，這次我不站外面了。大家靠近一點，才不會有人被切掉。', 2),
 ]
 
 const sunsetSoloRoutes: CharacterRecord = sunsetRoutes
@@ -1123,7 +1118,7 @@ const sunsetSoloRoutes: CharacterRecord = sunsetRoutes
 const initialInteraction = (): Interaction => ({ character: null, roundIndex: 0, pendingChoice: null, choices: [] })
 const initialGroup = (): GroupProgress => ({ roundIndex: 0, pendingChoice: null, choices: [] })
 const initialProgress = (): Progress => ({
-  version: 2, phase: 'trip-intro', train: initialInteraction(), poker: initialGroup(),
+  version: 3, phase: 'trip-intro', train: initialInteraction(), poker: initialGroup(),
   homestay: initialInteraction(), scooter: initialInteraction(), photoChoice: null,
   sunsetGroup: initialGroup(), sunset: initialInteraction(), rivalCharacter: null, rivalry: initialInteraction(),
 })
@@ -1154,14 +1149,19 @@ const validGroup = (value: unknown): value is GroupProgress => {
 }
 function readProgress(): Progress {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Partial<Progress> | null
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as (Partial<Omit<Progress, 'version'>> & { version?: number }) | null
     const phases: Phase[] = ['trip-intro', 'station', 'train-picker', 'train-interaction', 'arrival', 'homestay-arrival', 'poker', 'homestay-picker', 'homestay-interaction', 'day-two-morning', 'scooter-picker', 'scooter-interaction', 'seaside-play', 'coast-photo', 'sunset-group', 'sunset-picker', 'sunset-interaction', 'sunset-rivalry', 'return', 'ending']
-    if (saved?.version === 2 && saved.phase && phases.includes(saved.phase) &&
+    if ((saved?.version === 2 || saved?.version === 3) && saved.phase && phases.includes(saved.phase) &&
       validInteraction(saved.train) && validGroup(saved.poker) && validInteraction(saved.homestay) &&
       validInteraction(saved.scooter) && validGroup(saved.sunsetGroup) && validInteraction(saved.sunset) &&
       (saved.photoChoice === null || (Number.isInteger(saved.photoChoice) && Number(saved.photoChoice) >= 0 && Number(saved.photoChoice) <= 4))) {
+      const legacyVersion = saved.version === 2
+      const completedTrip = saved.phase === 'return' || saved.phase === 'ending'
       return {
         ...saved as Progress,
+        version: 3,
+        phase: legacyVersion && saved.phase === 'coast-photo' ? 'sunset-group' : saved.phase,
+        photoChoice: legacyVersion && !completedTrip ? null : saved.photoChoice ?? null,
         rivalCharacter: saved.rivalCharacter === null || isCharacter(saved.rivalCharacter) ? saved.rivalCharacter : null,
         rivalry: validRivalry(saved.rivalry) ? saved.rivalry : initialInteraction(),
       }
@@ -1191,10 +1191,11 @@ const phaseClock = (progress: Progress): string => {
   if (progress.phase === 'scooter-interaction') return ['09:45', '10:10', '10:35', '11:00', '11:25'][progress.scooter.roundIndex]
   if (progress.phase === 'seaside-play') return '15:00'
   if (progress.phase === 'coast-photo') return '15:30'
-  if (progress.phase === 'sunset-group') return ['17:10', '17:35', '18:00'][progress.sunsetGroup.roundIndex]
-  if (progress.phase === 'sunset-picker') return '18:15'
-  if (progress.phase === 'sunset-interaction') return ['18:25', '18:40', '18:55', '19:10', '19:25'][progress.sunset.roundIndex]
-  if (progress.phase === 'sunset-rivalry') return ['19:30', '19:40', '19:50'][progress.rivalry.roundIndex]
+  if (progress.phase === 'sunset-group') return ['16:00', '16:20', '16:40'][progress.sunsetGroup.roundIndex]
+  if (progress.phase === 'sunset-picker') return '16:55'
+  if (progress.phase === 'sunset-interaction') return ['17:05', '17:15', '17:25', '17:35', '17:45'][progress.sunset.roundIndex]
+  if (progress.phase === 'sunset-rivalry') return ['17:50', '17:55', '18:00'][progress.rivalry.roundIndex]
+  if (progress.phase === 'coast-photo') return progress.rivalCharacter ? '18:15' : '18:00'
   if (progress.phase === 'return') return '08:30'
   return '16:20'
 }
@@ -1285,7 +1286,7 @@ export function SeptemberStory({
   }
   const sectionNextPhase: Record<Section, Phase> = {
     train: 'arrival', homestay: 'day-two-morning',
-    scooter: 'seaside-play', sunset: 'return',
+    scooter: 'seaside-play', sunset: 'coast-photo',
   }
   const sectionRoutes: Record<Section, CharacterRecord> = {
     train: trainRoutes, homestay: homestayRoutes, scooter: scooterRoutes, sunset: sunsetSoloRoutes,
@@ -1373,7 +1374,7 @@ export function SeptemberStory({
         rivalry: { ...state.rivalry, roundIndex: state.rivalry.roundIndex + 1, pendingChoice: null },
       }))
     } else {
-      setProgress((state) => ({ ...state, phase: 'return' }))
+      setProgress((state) => ({ ...state, phase: 'coast-photo' }))
     }
   }
 
@@ -1417,12 +1418,12 @@ export function SeptemberStory({
     setProgress((state) => ({ ...state, photoChoice: index }))
   }
 
-  const continueSeasidePlay = () => setProgress((state) => ({ ...state, phase: 'coast-photo' }))
+  const continueSeasidePlay = () => setProgress((state) => ({ ...state, phase: 'sunset-group' }))
 
   const continuePhoto = () => {
     if (progress.photoChoice === null) return
     choiceLock.current = false
-    setProgress((state) => ({ ...state, phase: 'sunset-group' }))
+    setProgress((state) => ({ ...state, phase: 'return' }))
   }
 
   const startTrain = () => setProgress((state) => ({ ...state, phase: 'station' }))
@@ -1498,13 +1499,13 @@ export function SeptemberStory({
             <Blocks blocks={selected.response} />
             <div className="story-action-bar story-inline-action">
               <button className="story-primary-button" onClick={() => continueRouteRound(section)}>
-                {state.roundIndex < 4 ? '繼續這段旅程' : section === 'train' ? '抵達台東，準備轉船' : section === 'homestay' ? '天亮了，準備出發' : section === 'scooter' ? '停下來休息，去踩踩海水' : '收好樂器，準備回民宿'} <ChevronRight size={15} />
+                {state.roundIndex < 4 ? '繼續這段旅程' : section === 'train' ? '抵達台東，準備轉船' : section === 'homestay' ? '天亮了，準備出發' : section === 'scooter' ? '停下來休息，去踩踩海水' : '回到大家身邊，準備拍合照'} <ChevronRight size={15} />
               </button>
             </div>
           </>
         ) : (
           <div className="choice-area">
-            <div className="choice-heading">你想怎麼做？</div>
+            <div className="choice-heading">{round.choices.every((choice) => choice.kind === 'action') ? '你想怎麼做？' : '你想怎麼回應？'}</div>
             {round.choices.map((choice, index) => (
               <button className="reply-choice" key={index} onClick={() => chooseRouteOption(section, index)}>
                 <span>{choice.text}</span><ChevronRight size={15} />
@@ -1526,11 +1527,21 @@ export function SeptemberStory({
         <Blocks blocks={current.blocks} />
         {selected ? (
           <>
-            <Blocks blocks={[act(selected.text)]} />
+            <Blocks blocks={selected.kind === 'action' ? [act(selected.text)] : [d('你', selected.text)]} />
             <Blocks blocks={selected.response} />
+            {section === 'poker' && state.roundIndex === 0 && (
+              <Blocks blocks={[n('瑪莎最後還是把牌收回去，嘴上說這局算他贏；溫尚翊立刻不服，說下一局才要認真。諺明哥把牌重新洗好，示意大家再來。')]} />
+            )}
+            {section === 'poker' && state.roundIndex === 1 && (
+              <Blocks blocks={[n('這局大家還是沒能攔住諺明哥。他把最後一張牌放下，瑪莎不甘心地往椅背一靠，溫尚翊立刻說下一局一定要扳回來。')]} />
+            )}
             {section === 'poker' && state.roundIndex === 2 && (
               <Blocks blocks={[
-                n('最後一張牌落下，大家把手裡的牌攤開。瑪莎第一個伸手要收牌，溫尚翊一把按住，說還沒算清楚。阿信笑著把水果盤挪遠，石頭把散落的牌一張張撿回來，諺明哥重新點過牌數，叫大家先別急著宣布誰贏。瑪莎嘴上還在抗議，卻已經站起來問誰要跟他去買宵夜。'),
+                n('最後一張牌落下，大家把手裡的牌攤開。諺明哥一張張核對，最後宣布這局輸的人是瑪莎。'),
+                d('瑪莎', '蛤？又是我？'),
+                d('溫尚翊', '你不是剛剛很有把握？'),
+                d('瑪莎', '我那是策略啦！'),
+                n('阿信笑到靠在椅背上，石頭把散落的牌一張張收回盒子，諺明哥提醒瑪莎記得買宵夜。瑪莎嘴上還在抗議，卻已經站起來問誰要跟他一起去。'),
               ]} />
             )}
             <div className="story-action-bar story-inline-action">
@@ -1541,7 +1552,7 @@ export function SeptemberStory({
           </>
         ) : (
           <div className="choice-area">
-            <div className="choice-heading">你想怎麼做？</div>
+            <div className="choice-heading">{current.choices.every((choice) => choice.kind === 'action') ? '你想怎麼做？' : '你想怎麼回應？'}</div>
             {current.choices.map((choice, index) => (
               <button className="reply-choice" key={index} onClick={() => chooseGroupOption(section, index)}>
                 <span>{choice.text}</span><ChevronRight size={15} />
@@ -1568,13 +1579,13 @@ export function SeptemberStory({
             <Blocks blocks={selected.response} />
             <div className="story-action-bar story-inline-action">
               <button className="story-primary-button" onClick={continueRivalryRound}>
-                {state.roundIndex < 2 ? '再聊一會兒' : '回到大家身邊，收好樂器'} <ChevronRight size={15} />
+                {state.roundIndex < 2 ? '再聊一會兒' : '回到大家身邊，拍一張合照'} <ChevronRight size={15} />
               </button>
             </div>
           </>
         ) : (
           <div className="choice-area">
-            <div className="choice-heading">你想怎麼做？</div>
+            <div className="choice-heading">{round.choices.every((choice) => choice.kind === 'action') ? '你想怎麼做？' : '你想怎麼回應？'}</div>
             {round.choices.map((choice, index) => (
               <button className="reply-choice" key={index} onClick={() => chooseRivalryOption(index)}>
                 <span>{choice.text}</span><ChevronRight size={15} />
@@ -1825,7 +1836,7 @@ export function SeptemberStory({
               d('劉諺明', '好了好了，別真的把人丟下去。')
             ]} />
             <div className="story-action-bar story-inline-action">
-              <button className="story-primary-button" onClick={continueSeasidePlay}>拿出相機，拍張六人合照 <ChevronRight size={15} /></button>
+              <button className="story-primary-button" onClick={continueSeasidePlay}>回民宿拿樂器，準備去海邊彈唱 <ChevronRight size={15} /></button>
             </div>
           </>
         )}
@@ -1834,7 +1845,7 @@ export function SeptemberStory({
           <>
             <h2 className="story-scene-title">海邊停一下，拍張合照</h2>
             <Blocks blocks={[
-              n('中午大家先回民宿吃了飯，休息一會兒，下午才又騎到海岸另一側。那裡有一處能把整片海收進去的空地，大家便把小綿羊停在路邊。天邊還亮著，海面被陽光照得一閃一閃。瑪莎先跑到前面張開手臂，說這裡根本是明信片；溫尚翊嫌他擋住海，伸手把他往旁邊推，瑪莎立刻反推回去，兩個人差點又鬧成一團。'),
+              n('單人互動結束後，大家又慢慢聚回海邊那塊空地。太陽已經貼近海面，風比剛才涼了一些。瑪莎先跑到前面張開手臂，說這裡根本是明信片；溫尚翊嫌他擋住海，伸手把他往旁邊推，瑪莎立刻反推回去，兩個人差點又鬧成一團。'),
               n('石頭從相機袋裡拿出一台銀灰色的三十五毫米傻瓜底片相機。機身邊角有些磨痕，背面的小窗能看見底片張數，鏡頭旁邊還有一顆小小的閃光燈。他轉了轉過片輪，確認底片還剩幾張，才把相機放到一塊平穩的石頭上。'),
               d('石錦航', '今天一定要拍一張六個人的。這卷底片快拍完了，留一張給我們。'),
               n('瑪莎一聽就跑去搶中間的位置，溫尚翊說他站那裡會把海擋掉；阿信笑著往旁邊挪，順手替你把被風吹到嘴邊的頭髮撥開。諺明哥把鼓棒和小袋子放到一旁，也走進鏡頭範圍，沒有再站在外面當負責收東西的人。'),
@@ -1854,7 +1865,7 @@ export function SeptemberStory({
               </div>
             ) : (
               <>
-                <Blocks blocks={[act(photoChoices[progress.photoChoice].text)]} />
+                <Blocks blocks={photoChoices[progress.photoChoice].kind === 'action' ? [act(photoChoices[progress.photoChoice].text)] : [d('你', photoChoices[progress.photoChoice].text)]} />
                 <Blocks blocks={photoChoices[progress.photoChoice].response} />
                 <Blocks blocks={[
                   n('你剛把人拉到身邊，石頭就按下倒數。你們六個人往鏡頭前擠，鞋底踩進細沙裡，肩膀挨著肩膀。瑪莎在最後一秒還不忘做鬼臉，溫尚翊笑著偏過頭，阿信也跟著笑起來。快門就在一陣笑聲裡落下。'),
@@ -1863,7 +1874,7 @@ export function SeptemberStory({
                 <SeptemberPhotoCard />
                 <div className="reunion-pause-note">快門已經記錄下這一秒；底片要等回台北沖洗，才看得到真正的照片。</div>
                 <div className="story-action-bar story-inline-action">
-                  <button className="story-primary-button" onClick={continuePhoto}>回民宿拿樂器，準備去海邊彈唱 <ChevronRight size={15} /></button>
+                  <button className="story-primary-button" onClick={continuePhoto}>收好相機和行李，回民宿休息 <ChevronRight size={15} /></button>
                 </div>
               </>
             )}
