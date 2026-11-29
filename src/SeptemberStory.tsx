@@ -1190,7 +1190,6 @@ const phaseClock = (progress: Progress): string => {
   if (progress.phase === 'scooter-picker') return '09:15'
   if (progress.phase === 'scooter-interaction') return ['09:45', '10:10', '10:35', '11:00', '11:25'][progress.scooter.roundIndex]
   if (progress.phase === 'seaside-play') return '15:00'
-  if (progress.phase === 'coast-photo') return '15:30'
   if (progress.phase === 'sunset-group') return ['16:00', '16:20', '16:40'][progress.sunsetGroup.roundIndex]
   if (progress.phase === 'sunset-picker') return '16:55'
   if (progress.phase === 'sunset-interaction') return ['17:05', '17:15', '17:25', '17:35', '17:45'][progress.sunset.roundIndex]
