@@ -1085,6 +1085,8 @@ const sunsetGroupRounds: [GroupRound, GroupRound, GroupRound] = [
     gc('跑去幫怪獸把導線理好，故意把最長的那條繞成一個大圈放在他旁邊。', 'wen', '溫尚翊', '妳不要亂繞啦，等一下我真的會被妳害到。……拿那個接頭給我就好。', 2),
     gc('坐到阿信旁邊，拍了拍身邊空位，示意他先彈一小段。', 'ashin', '陳信宏', '好啊，等我把弦調好。妳先坐這邊，這裡比較不會被風吹到沙。', 2),
     gc('走到瑪莎旁邊，伸手試著抬一下 Bass。', 'masa', '瑪莎', '妳現在知道了吧？不要只會在旁邊說風涼話，來，幫我拿一下。', 2),
+    gc('蹲到石頭旁邊，幫他把纏在一起的導線理開，問他哪一條要先接。', 'stone', '石錦航', '謝謝妳，這條先放旁邊就好。我把吉他靠穩，等一下再一起試聲音。', 2),
+    gc('諺明哥，我幫你拿鼓棒和小打擊樂器吧，要放哪裡？', 'yanming', '劉諺明', '好啊，麻煩妳放到木箱旁邊，離海水遠一點。等一下要用比較好拿。', 2),
   ]),
   groupRound('第一段旋律，有人搶拍', [
     n('幾個人總算把音調好。阿信先彈出一段木吉他的和弦，溫尚翊接上電吉他的旋律，石頭把節奏補得乾淨又穩。瑪莎原本還在抱怨手指被弦磨得痛，一碰到 Bass 卻立刻跟上，諺明哥用鼓棒敲著木箱，把大家的拍子兜在一起。'),
@@ -1096,6 +1098,8 @@ const sunsetGroupRounds: [GroupRound, GroupRound, GroupRound] = [
     gc('跟著阿信的和弦輕輕唱起來，故意把最後一個音拖長。', 'ashin', '陳信宏', '欸，妳真的有跟上耶。不要停，剛剛那樣很好聽。', 2),
     gc('剛剛那個轉音超帥的！', 'wen', '溫尚翊', '妳不要突然講這種話啦……看前面，等一下又錯拍。', 2),
     gc('故意把瑪莎的低音哼得很誇張，還學他剛才皺眉的樣子。', 'masa', '瑪莎', '妳那個是什麼聲音啦？不要破壞我的低音好不好！', 2),
+    gc('朝石頭比了個大拇指，請他把剛才那段穩穩的節奏再來一次。', 'stone', '石錦航', '好啊，妳聽這裡。剛剛大家接起來的地方，再一次應該會更順。', 2),
+    gc('諺明哥，你剛剛敲的節奏把大家都拉回來了，可以再帶一次嗎？', 'yanming', '劉諺明', '可以啊，我數四拍，大家跟著木箱的節奏進來就好。', 2),
   ]),
   groupRound('最後一遍，唱到日落', [
     n('第二段旋律比第一段順得多。海風把大家的聲音吹得斷斷續續，諺明哥把節奏放慢，石頭的吉他聲像是把浪聲之間的空隙補起來。阿信唱到一半忽然忘了下一句，自己先笑出來，瑪莎立刻抓住機會吐槽，溫尚翊用琴弦掃了一下，故意把那個空拍補得很大聲。'),
@@ -1107,6 +1111,8 @@ const sunsetGroupRounds: [GroupRound, GroupRound, GroupRound] = [
     gc('阿信，剛剛那一段可以再唱一次嗎？', 'ashin', '陳信宏', '好啊，這次我記得下一句了。妳要一起唱喔。', 2),
     gc('你剛剛有一段明明是自己搶拍欸。', 'wen', '溫尚翊', '誰搶拍？我剛剛明明彈得最好。妳才不要在旁邊亂記。', 2),
     gc('石頭，剛剛那段可以幫忙記下來嗎？下次還要一起彈。', 'stone', '石錦航', '好啊，我記下來。下次大家有空，再把它接完整。', 2),
+    gc('瑪莎，你剛剛吐槽阿信，自己也差點彈錯拍啦。', 'masa', '瑪莎', '我哪有！我那是配合大家啦。妳先把自己的拍子顧好再來講我。', 2),
+    gc('諺明哥，再幫大家敲一次拍子吧，我想跟著你把這遍唱完。', 'yanming', '劉諺明', '好，這次我把速度放穩一點。妳跟著木箱的拍子唱，大家就接得上。', 2),
   ]),
 ]
 
@@ -1159,7 +1165,7 @@ function readProgress(): Progress {
     const phases: Phase[] = ['trip-intro', 'station', 'train-picker', 'train-interaction', 'arrival', 'homestay-arrival', 'poker', 'homestay-picker', 'homestay-interaction', 'day-two-morning', 'scooter-picker', 'scooter-interaction', 'seaside-play', 'coast-photo', 'sunset-group', 'sunset-picker', 'sunset-interaction', 'sunset-rivalry', 'return', 'ending']
     if ((saved?.version === 2 || saved?.version === 3) && saved.phase && phases.includes(saved.phase) &&
       validInteraction(saved.train) && validGroup(saved.poker, 4) && validInteraction(saved.homestay) &&
-      validInteraction(saved.scooter) && validGroup(saved.sunsetGroup) && validInteraction(saved.sunset) &&
+      validInteraction(saved.scooter) && validGroup(saved.sunsetGroup, 4) && validInteraction(saved.sunset) &&
       (saved.photoChoice === null || (Number.isInteger(saved.photoChoice) && Number(saved.photoChoice) >= 0 && Number(saved.photoChoice) <= 4))) {
       const legacyVersion = saved.version === 2
       const completedTrip = saved.phase === 'return' || saved.phase === 'ending'
