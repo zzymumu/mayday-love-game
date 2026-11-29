@@ -890,14 +890,6 @@ routeRound('從熱鬧裡走出來', [
   ],
 }
 
-const trainCameos: Record<number, Block[]> = {
-  0: [d('瑪莎', '欸，等一下零食從後面傳，妳不要睡到沒拿到。'), d('溫尚翊', '你先顧好自己的琴袋啦。')],
-  1: [n('前排的石頭把窗簾拉開一點，讓靠走道的人也看得到外面的田。'), d('石錦航', '那邊有一小段海線，等一下就看得到。')],
-  2: [d('陳信宏', '你們要不要吃橘子？我剛剝好。'), d('劉諺明', '車票先收好，等一下到站不要臨時找。')],
-  3: [d('瑪莎', '誰把我的耳機線壓住了啦？'), d('溫尚翊', '你東西不要亂放啦。')],
-  4: [d('劉諺明', '快到站了，先把票找出來。'), d('瑪莎', '我早就拿好了好不好。')],
-}
-
 const rivalryRoutes: Record<SeptemberCharacter, [Round, Round, Round]> = {
   wen: [
     routeRound('有人走過來了', [
@@ -1504,7 +1496,7 @@ export function SeptemberStory({
       <>
         <h2 className="story-scene-title">{round.title}</h2>
         <div className="reunion-pause-note">和{NAMES[state.character!]}同行・第 {state.roundIndex + 1}／5 段</div>
-        <Blocks blocks={section === 'train' ? [...round.blocks, ...(trainCameos[state.roundIndex] ?? []).filter((block) => block.speaker !== NAMES[state.character!])] : round.blocks} />
+        <Blocks blocks={round.blocks} />
         {selected ? (
           <>
             <Blocks blocks={selected.response} />
